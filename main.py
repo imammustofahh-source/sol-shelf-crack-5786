@@ -23,11 +23,18 @@ ENTRY = (
 )
 
 
+def validate(entry: str) -> None:
+    # The gate accepts 1 to 180 characters of UTF-8 text, and the judge
+    # brief wants one exact price plus a reason: fail loudly rather
+    # than write an entry that breaks either rule.
+    assert 1 <= len(entry) <= 180, len(entry)
+    assert entry.count("$57.86") == 1, "exactly one predicted price"
+    assert "$58.54" in entry, "the reason names the level being swept"
+    assert "\n" not in entry, "one line only"
+
+
 def main() -> None:
-    # The gate accepts 1 to 180 characters of UTF-8 text; fail loudly
-    # rather than write an entry that breaks the rule.
-    assert 1 <= len(ENTRY) <= 180, len(ENTRY)
-    assert ENTRY.count("$57.86") == 1
+    validate(ENTRY)
     output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     output_dir.mkdir(parents=True, exist_ok=True)
     (output_dir / "entry.txt").write_text(ENTRY, encoding="utf-8")
